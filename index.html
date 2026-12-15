@@ -980,6 +980,38 @@
       audioBtn.classList.remove('opacity-0', 'pointer-events-none');
     }
 
+    // ---------- Leaf shower: one-time, on the hero, right as it comes into focus ----------
+    // Same canvas-confetti engine as the venue section's blast below, and
+    // deliberately NOT overriding startVelocity / decay / gravity / scalar,
+    // so the per-particle speed and size match that effect exactly. Only
+    // origin, angle and shape differ: several narrow, top-down showers
+    // staggered slightly across the width (the same seven x-positions as
+    // the gate's own .leaf-fall elements) instead of one center-point burst,
+    // so it reads as leaves falling rather than a blast. Colors and the
+    // leaf silhouette are both already used elsewhere in this file (the
+    // gate's drifting leaves + the PDF toran), so nothing new is invented.
+    const LEAF_SHOWER_PATH = 'M15 2 C25 9,28 24,23 39 C20 50,21 60,15 68 C10 59,8 49,7 38 C5 23,7 9,15 2 Z';
+    const LEAF_SHOWER_COLORS = ['#1E3A2B', '#4E6659', '#8FB89A', '#456F54'];
+    const LEAF_SHOWER_ORIGIN_X = [0.02, 0.16, 0.32, 0.48, 0.63, 0.79, 0.90];
+    function fireLeafShower() {
+      if (typeof confetti !== 'function') return;
+      let leafShape;
+      try { leafShape = confetti.shapeFromPath({ path: LEAF_SHOWER_PATH }); } catch (e) { return; }
+      LEAF_SHOWER_ORIGIN_X.forEach(function (x, i) {
+        setTimeout(function () {
+          confetti({
+            particleCount: 14,
+            angle: 270,
+            spread: 30,
+            origin: { x: x, y: -0.05 },
+            ticks: 300,
+            shapes: [leafShape],
+            colors: LEAF_SHOWER_COLORS
+          });
+        }, i * 60);
+      });
+    }
+
     function unlockGate(skipAnimation) {
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
@@ -1010,9 +1042,11 @@
 
         // Title floats in a beat after the focus pull starts, so it reads
         // as emerging out of the image rather than popping in at the exact
-        // same instant as the blur begins lifting.
+        // same instant as the blur begins lifting. The leaf shower starts
+        // on the same beat, so it reads as part of the hero arriving.
         setTimeout(function () {
           titleWords.forEach(function (el) { el.classList.add('title-word-in'); });
+          fireLeafShower();
         }, 400);
       }, 1700);
 
