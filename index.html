@@ -981,17 +981,23 @@
     }
 
     // ---------- Leaf shower: one-time, on the hero, right as it comes into focus ----------
-    // Same canvas-confetti engine as the venue section's blast below, and
-    // deliberately NOT overriding startVelocity / decay / gravity / scalar,
-    // so the per-particle speed and size match that effect exactly. Only
-    // origin, angle and shape differ: several narrow, top-down showers
-    // staggered slightly across the width (the same seven x-positions as
-    // the gate's own .leaf-fall elements) instead of one center-point burst,
-    // so it reads as leaves falling rather than a blast. Colors and the
-    // leaf silhouette are both already used elsewhere in this file (the
-    // gate's drifting leaves + the PDF toran), so nothing new is invented.
+    // Same canvas-confetti engine as the venue section's blast below, but its
+    // physics are deliberately NOT reused this time: startVelocity/decay/
+    // gravity are tuned here for a slow, steady fall that holds its pace
+    // until it finishes, rather than the venue blast's fast burst-then-
+    // settle. scalar is raised so the leaves read clearly at a glance —
+    // bigger than a default confetti particle, still well short of the
+    // gate's own 48px leaves. Several narrow, top-down showers are staggered
+    // slightly across the width (the same seven x-positions as the gate's
+    // own .leaf-fall elements) instead of one center-point burst, so it
+    // reads as leaves falling rather than a blast. The leaf silhouette is
+    // the same one already used for the gate's drifting leaves. Colors were
+    // checked against the actual hero photo (Native_place_1.jpg) with the
+    // hero's own dark overlay applied: the site's darkest green (#1E3A2B)
+    // all but disappeared into the tree canopy, so only the two shades that
+    // stayed visible there are used.
     const LEAF_SHOWER_PATH = 'M15 2 C25 9,28 24,23 39 C20 50,21 60,15 68 C10 59,8 49,7 38 C5 23,7 9,15 2 Z';
-    const LEAF_SHOWER_COLORS = ['#1E3A2B', '#4E6659', '#8FB89A', '#456F54'];
+    const LEAF_SHOWER_COLORS = ['#4E6659', '#456F54'];
     const LEAF_SHOWER_ORIGIN_X = [0.02, 0.16, 0.32, 0.48, 0.63, 0.79, 0.90];
     function fireLeafShower() {
       if (typeof confetti !== 'function') return;
@@ -1003,8 +1009,12 @@
             particleCount: 14,
             angle: 270,
             spread: 30,
+            startVelocity: 8,
+            decay: 0.98,
+            gravity: 0.35,
+            ticks: 500,
+            scalar: 2.3,
             origin: { x: x, y: -0.05 },
-            ticks: 300,
             shapes: [leafShape],
             colors: LEAF_SHOWER_COLORS
           });
