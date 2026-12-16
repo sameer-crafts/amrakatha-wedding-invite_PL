@@ -92,7 +92,7 @@
   .wait-dot.on { opacity: 1; }
 
   /* Gentle scroll-cue pulse (deliberately not a bounce) */
-  @keyframes softpulse { 0%,100% { opacity: 0.7; transform: translateY(0); } 50% { opacity: 1; transform: translateY(6px); } }
+  @keyframes softpulse { 0%,100% { opacity: 0.7; transform: translateY(0); } 50% { opacity: 1; transform: translateY(10px); } }
   .softpulse { animation: softpulse 2.6s ease-in-out infinite; }
 
   /* Hero text: a soft, wide dark halo (no visible box) so the gold lines stay readable over the leaves. */
@@ -513,8 +513,8 @@
      width; the link itself opts back in. -->
 <div id="scrollCue" class="fixed bottom-6 inset-x-0 z-40 flex justify-center text-white mix-blend-difference pointer-events-none transition-opacity duration-700 ease-out">
   <a href="#story" id="scrollCueLink" class="softpulse pointer-events-auto flex flex-col items-center" aria-label="Scroll to our story">
-    <span class="text-[11px] tracking-[0.3em] uppercase mb-2">Scroll</span>
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg>
+    <span class="text-[12px] tracking-[0.3em] uppercase mb-2">Scroll</span>
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg>
   </a>
 </div>
 
@@ -538,6 +538,8 @@
     <div class="absolute inset-0 bg-black/35"></div>
     <!-- soft local shade behind the title block only: keeps the gold lines readable, the photo's edges stay bright -->
     <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 90% 46% at 50% 50%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.46) 50%, rgba(0,0,0,0) 100%);"></div>
+    <!-- bottom-edge shade: the title's radial shade above fades out before the bottom, so the persistent scroll cue (mix-blend-difference) sat on bare leaf litter and broke up into its texture. A darker, even backdrop here lets the cue invert to a clean light tone. Hero-only; nothing below the hero is affected. -->
+    <div class="absolute inset-x-0 bottom-0 h-[30%] pointer-events-none" aria-hidden="true" style="background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0));"></div>
 
     <svg class="absolute bottom-6 right-6 w-24 h-32 text-gold/25 hidden sm:block" viewBox="0 0 100 140" fill="none" stroke="currentColor" stroke-width="1.4">
       <path d="M50 8 C22 8,10 45,15 76 C20 112,40 133,56 130 C80 126,90 94,83 63 C77 32,66 8,50 8 Z"/>
