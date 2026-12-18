@@ -343,6 +343,41 @@
      sample word. Tailwind's reset makes every <img> display:block, which breaks that measurement
      and makes all PDF text land too low. This rule only matches that one probe image. */
   img[src^="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP"] { display: inline !important; }
+  /* ---------- Muhurat countdown: flip tiles (block sits under the two event cards in #itinerary) ----------
+     Own fade (.cd-fade + its own observer in the countdown script) instead of .reveal, so it never joins the
+     shared .reveal list and shifts the 0/150ms stagger of everything after it (same reasoning as .reveal-stamp). */
+  .cd-fade { opacity: 0; transform: translateY(2rem); transition: opacity 1000ms cubic-bezier(0.16,1,0.3,1), transform 1000ms cubic-bezier(0.16,1,0.3,1); }
+  .cd-fade.in-view { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) { .cd-fade { transition-duration: 1ms !important; } }
+
+  #cdRow { --cd-gap: 10px; --cd-h: 64px; --cd-fs: 38px; display: flex; gap: var(--cd-gap); }
+  @media (min-width: 768px) { #cdRow { --cd-gap: 14px; --cd-h: 84px; --cd-fs: 50px; } }
+  .cd-unit { flex: 1 1 0; min-width: 0; text-align: center; }
+  .cd-tile { position: relative; height: var(--cd-h); perspective: 320px; border-radius: 9px; user-select: none; -webkit-user-select: none;
+             box-shadow: 0 5px 10px rgba(18,36,26,0.14), inset 0 1px 0 rgba(255,255,255,0.7); }
+  .cd-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: linear-gradient(#fffefa, #f6f2e6); border: 1px solid rgba(229,169,60,0.55); }
+  .cd-half.t { top: 0; border-radius: 9px 9px 0 0; border-bottom: 0; }
+  .cd-half.b { bottom: 0; border-radius: 0 0 9px 9px; border-top: 0; background: linear-gradient(#f3eedf, #fbf8ee); }
+  .cd-half > span { position: absolute; left: 0; right: 0; height: var(--cd-h); line-height: var(--cd-h); font-size: var(--cd-fs); color: #1E3A2B; text-align: center; }
+  .cd-half.t > span { top: 0; }
+  .cd-half.b > span { top: calc(var(--cd-h) / -2); }
+  /* hinge line + the two small gold hinge pins */
+  .cd-tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(18,36,26,0.2); z-index: 4; }
+  .cd-tile::before, .cd-tile > i { position: absolute; top: calc(50% - 3px); width: 3px; height: 6px; background: #B07E23; border-radius: 1px; z-index: 5; }
+  .cd-tile::before { content: ""; left: -1px; }
+  .cd-tile > i { right: -1px; }
+  /* the two moving leaves: old top half folds down, then the new bottom half falls into place */
+  .cd-lt, .cd-lb { position: absolute; left: 0; right: 0; height: 50%; z-index: 3; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .cd-lt { top: 0; transform-origin: bottom; }
+  .cd-lb { bottom: 0; transform-origin: top; transform: rotateX(90deg); }
+  .cd-lt .cd-half, .cd-lb .cd-half { height: 100%; }
+  .cd-tile.cd-flipping .cd-lt { animation: cdFlipTop 300ms ease-in forwards; }
+  .cd-tile.cd-flipping .cd-lb { animation: cdFlipBottom 300ms ease-out 300ms forwards; }
+  @keyframes cdFlipTop { to { transform: rotateX(-90deg); } }
+  @keyframes cdFlipBottom { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+  /* thank-you state that replaces the live countdown after the muhurat */
+  .cd-done-in { animation: cdDoneIn 900ms ease-out both; }
+  @keyframes cdDoneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 
@@ -765,6 +800,36 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- ---------- Muhurat countdown (flip tiles; replaced by a thank-you line once the muhurat has begun) ----------
+         Target: 11 March 2027, 12:25 pm IST. Uses .cd-fade (own observer in the countdown script), NOT .reveal,
+         so the shared .reveal 0/150ms stagger for later elements is untouched. -->
+    <div id="muhuratCd" class="cd-fade text-center max-w-[420px] md:max-w-[520px] mx-auto mt-11 md:mt-14" data-target="2027-03-11T12:25:00+05:30">
+      <div class="flex items-center justify-center gap-3 mb-5 md:mb-6" aria-hidden="true">
+        <span class="h-px w-10 bg-gold/50"></span>
+        <svg class="w-2.5 h-2.5 text-gold" viewBox="0 0 10 10" fill="currentColor"><path d="M5 0 L10 5 L5 10 L0 5 Z"/></svg>
+        <span class="h-px w-10 bg-gold/50"></span>
+      </div>
+
+      <div id="cdLive">
+        <p class="devnag-trad text-forest-muted text-[15px] md:text-[19px] leading-[1.75] max-w-[250px] md:max-w-[440px] mx-auto mb-4 md:mb-5">मुहूर्त कुणासाठी थांबत नाही — तुम्ही मात्र वेळेवर या!</p>
+        <svg id="cdToran" class="block w-full h-12 -mb-1.5" aria-hidden="true"></svg>
+        <div id="cdRow" class="devnag-trad" role="group" aria-label="मुहूर्तास उरलेला वेळ">
+          <div class="cd-unit"><div class="cd-tile" aria-hidden="true"></div><p class="text-forest-muted text-[13px] md:text-[15px] mt-2 md:mt-2.5">दिवस</p></div>
+          <div class="cd-unit"><div class="cd-tile" aria-hidden="true"></div><p class="text-forest-muted text-[13px] md:text-[15px] mt-2 md:mt-2.5">तास</p></div>
+          <div class="cd-unit"><div class="cd-tile" aria-hidden="true"></div><p class="text-forest-muted text-[13px] md:text-[15px] mt-2 md:mt-2.5">मिनिटे</p></div>
+          <div class="cd-unit"><div class="cd-tile" aria-hidden="true"></div><p class="text-forest-muted text-[13px] md:text-[15px] mt-2 md:mt-2.5">सेकंद</p></div>
+        </div>
+        <p id="cdSr" class="sr-only"></p>
+      </div>
+
+      <div id="cdDone" class="hidden" role="status">
+        <p class="devnag-trad text-forest text-[15px] md:text-[19px] leading-[1.8]">मैफिल रंगली, ती आपल्या आशीर्वादांमुळेच.</p>
+        <p class="devnag-trad text-gold-deep text-3xl md:text-4xl leading-[1.3] my-1.5 md:my-2">धन्यवाद!</p>
+        <p class="devnag-trad text-forest text-[15px] md:text-[19px] leading-[1.8]">आपला लोभ असाच कायम असू द्या.</p>
+        <p class="devnag-trad text-forest-muted text-sm md:text-base mt-3">— समीर आणि निवेदिता</p>
+      </div>
     </div>
   </section>
 
@@ -1729,6 +1794,144 @@
       });
     }, { threshold: 0.25 });
     observer.observe(section);
+  })();
+
+  // ---------- Muhurat countdown: flip tiles, thank-you line + one blast once it starts ----------
+  // Target is a fixed absolute instant (12:25 pm IST on 11 March 2027), so guests in any time zone see the right
+  // count. It reads the guest's device clock (no server involved); a wrong device clock means a wrong count.
+  // Ticks only while the block is on screen and the tab is visible; on resume it re-syncs from the clock without
+  // flipping. Own fade observer (.cd-fade) so it stays out of the shared .reveal stagger.
+  (function () {
+    const root = document.getElementById('muhuratCd');
+    if (!root) return;
+    const TARGET = Date.parse(root.getAttribute('data-target'));
+    if (isNaN(TARGET)) return;
+
+    const liveEl = document.getElementById('cdLive');
+    const doneEl = document.getElementById('cdDone');
+    const row = document.getElementById('cdRow');
+    const toranEl = document.getElementById('cdToran');
+    const srEl = document.getElementById('cdSr');
+    if (!liveEl || !doneEl || !row || !toranEl) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // own fade-in (same behaviour as .reveal / .reveal-stamp, separate observer)
+    const fadeObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('in-view'); fadeObs.unobserve(entry.target); }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -80px 0px' });
+    fadeObs.observe(root);
+
+    // Devanagari digits, always two or more (०४)
+    const DEV = '०१२३४५६७८९';
+    const dev = (n) => String(n).padStart(2, '0').replace(/\d/g, (d) => DEV.charAt(+d));
+    function parts(ms) {
+      let s = Math.floor(ms / 1000);
+      const d = Math.floor(s / 86400); s -= d * 86400;
+      const h = Math.floor(s / 3600);  s -= h * 3600;
+      const m = Math.floor(s / 60);    s -= m * 60;
+      return [d, h, m, s];
+    }
+
+    // build the four flip tiles
+    const tiles = Array.prototype.map.call(row.querySelectorAll('.cd-tile'), (el) => {
+      el.innerHTML = '<i></i>' +
+        '<div class="cd-half t"><span></span></div>' +
+        '<div class="cd-half b"><span></span></div>' +
+        '<div class="cd-lt"><div class="cd-half t"><span></span></div></div>' +
+        '<div class="cd-lb"><div class="cd-half b"><span></span></div></div>';
+      const sp = el.querySelectorAll('span');
+      return { el: el, st: sp[0], sb: sp[1], ot: sp[2], nb: sp[3], cur: '', timer: 0 };
+    });
+    function setAll(t, v) { t.st.textContent = t.sb.textContent = t.ot.textContent = t.nb.textContent = v; t.cur = v; }
+    function flipTo(t, v, animate) {
+      if (v === t.cur) return;
+      if (!animate) { clearTimeout(t.timer); t.el.classList.remove('cd-flipping'); setAll(t, v); return; }
+      const old = t.cur;
+      t.ot.textContent = old; t.sb.textContent = old;   // outgoing: top leaf + bottom half still show the old value
+      t.st.textContent = v;   t.nb.textContent = v;     // incoming: top half + falling bottom leaf show the new value
+      t.el.classList.remove('cd-flipping'); void t.el.offsetWidth; t.el.classList.add('cd-flipping');
+      t.cur = v;
+      clearTimeout(t.timer);
+      t.timer = setTimeout(function () {
+        t.el.classList.remove('cd-flipping');
+        t.sb.textContent = v; t.ot.textContent = v; t.nb.textContent = v;
+      }, 650);
+    }
+
+    // toran string + hanging mango leaves, drawn to the tile row's actual width
+    function drawToran() {
+      const W = Math.round(row.clientWidth);
+      if (!W) return;
+      const gap = parseFloat(getComputedStyle(row).getPropertyValue('--cd-gap')) || 10;
+      const ls = (window.matchMedia && window.matchMedia('(min-width: 768px)').matches) ? 1 : 0.8;
+      const H = 48, ctl = 27, unit = (W - 3 * gap) / 4;
+      const yAt = (x) => { const u = x / W; return 5 * (1 - u) * (1 - u) + 2 * (1 - u) * u * ctl + 5 * u * u; };
+      let s = '<path d="M0 5 Q' + (W / 2) + ' ' + ctl + ' ' + W + ' 5" fill="none" stroke="#E5A93C" stroke-opacity=".85" stroke-width="1.1"/>';
+      for (let i = 0; i < 4; i++) {
+        const x = unit * i + gap * i + unit / 2, y = yAt(x);
+        s += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + H + '" stroke="#E5A93C" stroke-opacity=".5" stroke-width=".7"/>' +
+             '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.8" fill="#E5A93C"/>';
+      }
+      for (let i = 1; i < 4; i++) {
+        const x = unit * i + gap * (i - 1) + gap / 2, y = yAt(x);
+        s += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (y + 3).toFixed(1) + '" stroke="#E5A93C" stroke-width=".8"/>' +
+             '<g transform="translate(' + x.toFixed(1) + ',' + (y + 3).toFixed(1) + ') scale(' + ls + ')">' +
+             '<path d="M0 0 C6 5 6.5 15 0 25 C-6.5 15 -6 5 0 0Z" fill="#4E6659" fill-opacity=".92"/>' +
+             '<path d="M0 3 L0 22" stroke="#FBF9F4" stroke-opacity=".5" stroke-width=".7" fill="none"/></g>';
+      }
+      toranEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      toranEl.innerHTML = s;
+    }
+    if ('ResizeObserver' in window) { new ResizeObserver(drawToran).observe(row); }
+    else { window.addEventListener('resize', drawToran); }
+    drawToran();
+
+    let onScreen = false, done = false, timer = 0, srKey = '';
+    function showDone(fromTick) {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      liveEl.classList.add('hidden');
+      doneEl.classList.remove('hidden');
+      doneEl.classList.add('cd-done-in');
+      // one blast, same marigold colours as the venue's, only when it starts while the guest is watching
+      if (fromTick && typeof confetti === 'function') {
+        confetti({
+          particleCount: 150,
+          spread: 120,
+          origin: { y: 0.6 },
+          ticks: 300,
+          colors: ['#FFD700', '#FFA500', '#FF8C00']
+        });
+      }
+    }
+    // returns false once the muhurat has begun
+    function render(animate, fromTick) {
+      const rem = TARGET - Date.now();
+      if (rem <= 0) { showDone(fromTick); return false; }
+      const p = parts(rem), v = p.map(dev);
+      tiles.forEach((t, i) => flipTo(t, v[i], animate));
+      const key = p[0] + ':' + p[1] + ':' + p[2];
+      if (srEl && key !== srKey) {
+        srKey = key;
+        srEl.textContent = 'मुहूर्तास उरलेला वेळ: ' + v[0] + ' दिवस, ' + v[1] + ' तास, ' + v[2] + ' मिनिटे';
+      }
+      return true;
+    }
+    const active = () => onScreen && !document.hidden && !done;
+    function schedule() { clearTimeout(timer); timer = setTimeout(loop, 1000 - (Date.now() % 1000) + 8); }
+    function loop() { if (!active()) return; if (render(!reduced, true)) schedule(); }
+    function start() { if (!active()) return; if (render(false, false)) schedule(); }
+    function stop() { clearTimeout(timer); }
+
+    // first paint: fill the tiles (or show the thank-you if the muhurat has already begun); no flip, no blast
+    render(false, false);
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen) start(); else stop();
+    }, { threshold: 0 }).observe(root);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
   })();
 
   // ---------- RSVP: side choice → form transition ----------
