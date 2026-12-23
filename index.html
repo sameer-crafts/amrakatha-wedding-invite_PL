@@ -320,7 +320,7 @@
   .pass-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; color: #B07E23; margin-bottom: 6px; }
   .pass-name { font-family: 'Playfair Display', 'Tiro Devanagari Marathi', serif; font-weight: 500; font-size: var(--pn); line-height: 1.2; color: #1E3A2B; overflow-wrap: anywhere; }
   .pass-row { display: flex; gap: 48px; margin-top: var(--pg); }
-  .pass-side { font-family: 'PuLaFont', 'Tiro Devanagari Marathi', 'Noto Sans Devanagari', serif; font-size: 32px; line-height: 1.6; color: #1E3A2B; white-space: nowrap; }
+  .pass-side { font-family: 'Tiro Devanagari Marathi', 'Noto Sans Devanagari', serif; font-size: 32px; line-height: 1.6; color: #1E3A2B; white-space: nowrap; }
   .pass-family { margin-top: 2px; font-family: 'Tiro Devanagari Marathi', 'Noto Sans Devanagari', serif; font-size: 15px; line-height: 1.4; color: #4E6659; }
   .pass-count { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 30px; line-height: 1.4; color: #1E3A2B; }
   .pass-count small { font-family: 'Inter', sans-serif; font-weight: 400; font-size: 14px; color: #4E6659; }
@@ -799,15 +799,21 @@
 
       <!-- ---------- STEP 1: choose a side ---------- -->
       <div id="rsvpChoice" class="text-center transition-all duration-500 ease-out">
+        <p class="devnag-trad text-forest text-xl md:text-2xl leading-[1.8]" style="text-wrap: balance;">उपस्थितीचा फॉर्म भरण्याची सुविधा कुटुंबातील केवळ आपल्यालाच आहे. तरी आपली व इच्छुक कुटुंबीयांची उपस्थिती लवकरात लवकर कळवावी.</p>
+        <div class="flex items-center justify-center gap-3 my-5 md:my-6" aria-hidden="true">
+          <span class="h-px w-10 bg-gold/50"></span>
+          <svg class="w-2.5 h-2.5 text-gold" viewBox="0 0 10 10" fill="currentColor"><path d="M5 0 L10 5 L5 10 L0 5 Z"/></svg>
+          <span class="h-px w-10 bg-gold/50"></span>
+        </div>
         <p class="font-serif italic text-forest text-xl md:text-2xl mb-2">Join us from&hellip;</p>
         <p class="font-serif italic text-forest-muted text-sm md:text-base mb-10">(Kindly select your side below)</p>
         <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-5">
           <button type="button" class="side-choice-btn group rounded-2xl border-2 border-forest-deep/25 hover:border-forest-deep bg-forest-deep/[0.03] hover:bg-forest-deep/[0.07] transition-all duration-300 py-8 px-4" data-side="वरपक्ष" data-accent="side-accent-var">
-            <span class="devnag block text-xl font-normal text-forest-muted transition-transform duration-300 group-hover:scale-105">मोडक कुटुंबीय</span>
+            <span class="devnag-trad block text-xl font-normal text-forest-muted transition-transform duration-300 group-hover:scale-105">मोडक कुटुंबीय</span>
           </button>
           <p class="font-serif italic text-forest text-xl md:text-2xl self-center">or</p>
           <button type="button" class="side-choice-btn group rounded-2xl border-2 border-gold/35 hover:border-gold bg-gold/[0.05] hover:bg-gold/[0.1] transition-all duration-300 py-8 px-4" data-side="वधूपक्ष" data-accent="side-accent-vadhu">
-            <span class="devnag block text-xl font-normal text-forest-muted transition-transform duration-300 group-hover:scale-105">केतकर कुटुंबीय</span>
+            <span class="devnag-trad block text-xl font-normal text-forest-muted transition-transform duration-300 group-hover:scale-105">केतकर कुटुंबीय</span>
           </button>
         </div>
       </div>
@@ -820,7 +826,7 @@
             Change selection
           </button>
           <p class="text-gold text-[11px] tracking-[0.3em] uppercase mb-2">Joining From</p>
-          <p id="chosenSideLabel" class="devnag text-3xl md:text-4xl text-forest"></p>
+          <p id="chosenSideLabel" class="devnag-trad text-3xl md:text-4xl text-forest"></p>
         </div>
 
         <form id="rsvpForm" action="#" novalidate>
